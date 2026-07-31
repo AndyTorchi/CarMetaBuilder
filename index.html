@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Racing Build Simulator</title>
+<style>
+:root{
+  --bg-dark:#0d0d0d; --bg-panel:#1a1a1a; --bg-card:#242424;
+  --text-main:#f0f0f0; --text-muted:#8a8a8a; --accent:#00e676; --accent-hover:#00c853;
+  --border:#333; --warn:#ffb74d; --bad:#ef5350;
+}
+*{box-sizing:border-box;}
+body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg-dark);color:var(--text-main);margin:0;padding:20px;}
+.container{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:390px 1fr;gap:25px;align-items:start;}
+.panel{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:22px;box-shadow:0 8px 16px rgba(0,0,0,.5);}
+.panel.sticky{position:sticky;top:20px;}
+h1,h2,h3{margin-top:0;font-weight:600;}
+.header-title{color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-size:19px;border-bottom:2px solid var(--border);padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;}
+label.main-label{display:block;margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:bold;}
+select,input[type="number"]{width:100%;padding:11px;margin-bottom:16px;background:var(--bg-dark);color:var(--text-main);border:1px solid var(--border);border-radius:4px;font-size:14px;outline:none;}
+select:focus,input:focus{border-color:var(--accent);}
+.pts-bar-wrap{background:#111;border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:16px;}
+.pts-bar-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:6px;}
+.pts-bar-row b{color:var(--text-main);}
+.pts-track{height:8px;background:#000;border-radius:4px;overflow:hidden;}
+.pts-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-hover));transition:width .2s;}
+.sliders-container{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.slider-row{display:flex;align-items:center;background:#111;padding:7px 11px;border-radius:6px;border:1px solid var(--border);gap:10px;}
+.slider-row .slider-label{width:60px;font-size:10.5px;font-weight:bold;color:var(--accent);}
+.slider-row input[type="range"]{flex-grow:1;margin:0;cursor:pointer;accent-color:var(--accent);}
+.slider-row .slider-val{width:38px;text-align:right;font-family:monospace;font-size:12px;font-weight:bold;color:#fff;}
+.hint{margin:-10px 0 12px;font-size:11px;color:var(--text-muted);line-height:1.5;}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.preset-btn{flex:1 1 auto;background:#111;border:1px solid var(--border);color:var(--text-muted);font-size:11px;padding:7px 8px;border-radius:4px;cursor:pointer;text-transform:uppercase;font-weight:bold;letter-spacing:.5px;}
+.preset-btn:hover{border-color:var(--accent);color:var(--accent);}
+button.calc-btn{width:100%;padding:15px;background:var(--accent);color:#000;border:none;border-radius:6px;cursor:pointer;font-size:15px;font-weight:bold;text-transform:uppercase;transition:all .2s;}
+button.calc-btn:hover{background:var(--accent-hover);transform:translateY(-1px);}
+button.calc-btn:disabled{background:#444;color:#888;cursor:not-allowed;transform:none;}
+.small-note{font-size:11px;color:var(--text-muted);margin-top:10px;line-height:1.5;}
+.results-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.results-header h2{color:var(--accent);margin:0;font-size:20px;}
+.results-meta{font-size:12px;color:var(--text-muted);}
+.compare-bar{display:none;background:var(--bg-card);border:1px solid var(--accent);border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:13px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.compare-bar.active{display:flex;}
+.compare-bar b{color:var(--accent);}
+.compare-btn{background:var(--accent);color:#000;border:none;border-radius:4px;padding:6px 12px;font-weight:bold;cursor:pointer;font-size:12px;}
+.compare-btn.secondary{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+.build-card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;margin-bottom:18px;overflow:hidden;transition:border-color .15s;}
+.build-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.build-header{padding:14px 18px;background:#2a2a2a;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.build-rank{font-size:17px;font-weight:bold;color:var(--accent);}
+.build-rank span{color:var(--text-main);font-size:13px;margin-left:5px;font-weight:normal;}
+.header-right{display:flex;gap:8px;align-items:center;}
+.car-badge{background:#111;border:1px solid #444;padding:6px 11px;border-radius:12px;font-size:12px;color:var(--warn);font-weight:bold;}
+.cmp-check{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted);cursor:pointer;user-select:none;}
+.cmp-check input{cursor:pointer;}
+.build-summary{padding:18px;}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px;}
+.metric{text-align:center;background:var(--bg-dark);padding:9px;border-radius:6px;border:1px solid var(--border);}
+.metric-title{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;}
+.metric-val{font-size:15px;font-weight:bold;font-family:monospace;}
+.cost-text{color:var(--warn);}
+.unused-pts{font-size:11px;color:var(--text-muted);text-align:right;margin:6px 0 14px;}
+.unused-pts b{color:#e0e0e0;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 18px;margin-bottom:14px;}
+.stat-item{display:flex;align-items:center;font-size:11.5px;}
+.stat-name{width:60px;font-weight:bold;color:var(--text-muted);text-transform:uppercase;}
+.stat-bar-track{flex-grow:1;background:#111;height:17px;border-radius:4px;overflow:hidden;border:1px solid #333;position:relative;}
+.stat-bar-fill{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;color:#000;font-weight:bold;font-size:9.5px;white-space:nowrap;}
+.weight-tag{position:absolute;left:4px;top:0;bottom:0;display:flex;align-items:center;font-size:9px;color:rgba(255,255,255,.55);font-weight:bold;}
+.toggle-parts{width:100%;background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:4px;padding:9px;font-size:12px;margin-top:8px;text-transform:uppercase;font-weight:bold;cursor:pointer;}
+.toggle-parts:hover{background:#333;color:#fff;}
+.parts-list{display:none;margin-top:14px;padding-top:8px;}
+.cat-header{font-size:12px;color:var(--accent);text-transform:uppercase;font-weight:bold;margin-top:14px;margin-bottom:7px;border-bottom:1px solid #444;padding-bottom:4px;display:flex;justify-content:space-between;}
+.part-item{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px;border-bottom:1px dashed #2c2c2c;}
+.part-item:last-child{border-bottom:none;}
+.part-name{flex-grow:1;color:var(--text-main);padding-right:8px;}
+.part-sub{color:var(--text-muted);font-size:10.5px;display:block;margin-top:1px;}
+.part-cost{color:var(--warn);font-family:monospace;text-align:right;white-space:nowrap;}
+.empty-state{background:var(--bg-card);border:1px dashed var(--border);border-radius:6px;padding:30px;text-align:center;color:var(--text-muted);font-size:13px;}
+.compare-table-wrap{overflow-x:auto;margin-bottom:20px;}
+table.compare-table{border-collapse:collapse;width:100%;font-size:12.5px;background:var(--bg-card);border-radius:6px;overflow:hidden;}
+table.compare-table th,table.compare-table td{padding:9px 12px;text-align:center;border-bottom:1px solid var(--border);}
+table.compare-table th{background:#2a2a2a;color:var(--accent);text-transform:uppercase;font-size:10.5px;letter-spacing:.5px;}
+table.compare-table td:first-child,table.compare-table th:first-child{text-align:left;color:var(--text-muted);text-transform:uppercase;font-size:10.5px;font-weight:bold;}
+.diff-pos{color:var(--accent);} .diff-neg{color:var(--bad);}
+@media (max-width:900px){.container{grid-template-columns:1fr;}.panel.sticky{position:static;}}
+@media (max-width:600px){.stats-grid{grid-template-columns:1fr;}.metrics{grid-template-columns:1fr;}.build-header{flex-direction:column;align-items:flex-start;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="panel sticky">
+    <div class="header-title">Garage Config <span id="save-indicator" style="font-size:10px;color:var(--text-muted);text-transform:none;letter-spacing:0;"></span></div>
+
+    <label class="main-label" for="class-select">1. Filter Car Class</label>
+    <select id="class-select">
+      <option value="ALL">All Classes</option>
+      <option value="A">Class A</option><option value="B">Class B</option>
+      <option value="C">Class C</option><option value="D">Class D</option><option value="E">Class E</option>
+    </select>
+
+    <label class="main-label" for="car-select">2. Base Car Choice</label>
+    <select id="car-select"></select>
+
+    <label class="main-label">3. Stat Priorities</label>
+    <p class="hint">Builds are ranked by these weights. A stat at 0% still shows in results but never decides ranking. Combined tarmac+dirt or heavy safety weighting will naturally trade off top speed.</p>
+    <div class="preset-row">
+      <button class="preset-btn" data-preset="speed">Top Speed</button>
+      <button class="preset-btn" data-preset="track">Track/Circuit</button>
+      <button class="preset-btn" data-preset="rally">Rally/Dirt</button>
+      <button class="preset-btn" data-preset="safe">Safety First</button>
+      <button class="preset-btn" data-preset="balanced">Balanced</button>
+    </div>
+    <div class="sliders-container">
+      <div class="slider-row"><span class="slider-label">SPEED</span><input type="range" id="w-spd" min="0" max="100" value="100"><span class="slider-val" id="val-spd">100%</span></div>
+      <div class="slider-row"><span class="slider-label">ACCEL</span><input type="range" id="w-accel" min="0" max="100" value="100"><span class="slider-val" id="val-accel">100%</span></div>
+      <div class="slider-row"><span class="slider-label">BRAKE</span><input type="range" id="w-brake" min="0" max="100" value="50"><span class="slider-val" id="val-brake">50%</span></div>
+      <div class="slider-row"><span class="slider-label">HANDL</span><input type="range" id="w-handl" min="0" max="100" value="50"><span class="slider-val" id="val-handl">50%</span></div>
+      <div class="slider-row" style="border-color:#555;"><span class="slider-label" style="color:#78909c;">TARMAC</span><input type="range" id="w-tarmac" min="0" max="100" value="0"><span class="slider-val" id="val-tarmac">0%</span></div>
+      <div class="slider-row" style="border-color:#555;"><span class="slider-label" style="color:#8d6e63;">DIRT</span><input type="range" id="w-dirt" min="0" max="100" value="0"><span class="slider-val" id="val-dirt">0%</span></div>
+      <div class="slider-row" style="border-color:#388e3c;"><span class="slider-label" style="color:#81c784;">SAFETY</span><input type="range" id="w-safety" min="0" max="100" value="0"><span class="slider-val" id="val-safety">0%</span></div>
+    </div>
+
+    <label class="main-label" for="pts-input">4. Max Racing Points</label>
+    <input type="number" id="pts-input" value="255" min="1" max="999">
+    <div class="pts-bar-wrap" id="pts-preview" style="display:none;">
+      <div class="pts-bar-row"><span>Best build uses</span><b id="pts-preview-text">-</b></div>
+      <div class="pts-track"><div class="pts-fill" id="pts-preview-fill" style="width:0%"></div></div>
+    </div>
+
+    <button class="calc-btn" id="calc-btn">Simulate Best Builds</button>
+    <div class="small-note" id="exclusivity-note">Parts are grouped into upgrade slots (e.g. all Spoilers, all Turbos). Only one part per slot can be fitted — buying a better one always replaces the last, it never stacks.</div>
+  </div>
+
+  <div class="panel" id="results-panel" style="display:none;background:transparent;border:none;box-shadow:none;padding:0;">
+    <div class="results-header">
+      <h2>Top Ranked Builds</h2>
+      <span class="results-meta" id="results-meta"></span>
+    </div>
+    <div class="compare-bar" id="compare-bar">
+      <span><b id="compare-count">0</b> builds selected to compare</span>
+      <div>
+        <button class="compare-btn" id="compare-go-btn">Compare</button>
+        <button class="compare-btn secondary" id="compare-clear-btn">Clear</button>
+      </div>
+    </div>
+    <div id="compare-output"></div>
+    <div id="builds-container"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
